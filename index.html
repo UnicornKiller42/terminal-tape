@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#071108">
+  <title>Terminal Tape</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect fill='%23071108' width='16' height='16'/%3E%3Crect fill='%235dff8a' x='2' y='3' width='12' height='2'/%3E%3Crect fill='%235dff8a' x='2' y='7' width='8' height='2'/%3E%3Crect fill='%235dff8a' x='2' y='11' width='5' height='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="terminal.css">
+</head>
+<body>
+  <div id="probe" aria-hidden="true">0</div>
+  <div class="screen" id="screen">
+    <header class="mast">
+      <h1 class="brand">TERMINAL TAPE</h1>
+      <div class="clock" id="clock">LOCAL --:--:--</div>
+    </header>
+
+    <div class="tape-frame">
+      <div class="rule" id="tape-top"></div>
+      <div class="mid">
+        <div class="edge" aria-hidden="true"></div>
+        <div class="tape-viewport" aria-hidden="true">
+          <div class="tape-track" id="tape-track">
+            <span id="tape-a">WAITING FOR QUOTES</span>
+            <span id="tape-b">WAITING FOR QUOTES</span>
+          </div>
+        </div>
+        <div class="edge" aria-hidden="true"></div>
+      </div>
+      <div class="rule" id="tape-bot"></div>
+    </div>
+
+    <section class="panel" id="crypto-panel" aria-label="Crypto spot">
+      <div class="rule" id="crypto-top"></div>
+      <div class="mid">
+        <div class="edge" aria-hidden="true"></div>
+        <div class="inner">
+          <div class="controls">
+            <button type="button" id="btn-refresh" class="ascii">[ REFRESH ]</button>
+            <button type="button" id="btn-pause" class="ascii" aria-pressed="false">[ PAUSE ]</button>
+            <span class="poll" id="crypto-count">POLL 00:10</span>
+          </div>
+          <div class="crypto-grid" id="crypto-grid">
+            <div class="cg-head">PAIR</div>
+            <div class="cg-head">LAST</div>
+            <div class="cg-head">HIGH</div>
+            <div class="cg-head">LOW</div>
+            <div class="cg-head">TICKS</div>
+          </div>
+          <p class="hint">High and low are extremes from quotes received on this page. The spot body has no trade time.</p>
+          <p class="status bad" id="crypto-status" role="status">WAITING FOR COINBASE</p>
+          <pre class="stamps" id="crypto-stamps"></pre>
+        </div>
+        <div class="edge" aria-hidden="true"></div>
+      </div>
+      <div class="rule" id="crypto-bot"></div>
+    </section>
+
+    <section class="panel" id="fx-panel" aria-label="FX board">
+      <div class="rule" id="fx-top"></div>
+      <div class="mid">
+        <div class="edge" aria-hidden="true"></div>
+        <div class="inner">
+          <div class="controls">
+            <span class="poll">BASE</span>
+            <div class="bases" id="fx-bases">
+              <button type="button" class="ascii" data-base="EUR" aria-pressed="true">[ EUR ]</button>
+              <button type="button" class="ascii" data-base="USD" aria-pressed="false">[ USD ]</button>
+              <button type="button" class="ascii" data-base="GBP" aria-pressed="false">[ GBP ]</button>
+              <button type="button" class="ascii" data-base="JPY" aria-pressed="false">[ JPY ]</button>
+              <button type="button" class="ascii" data-base="CHF" aria-pressed="false">[ CHF ]</button>
+            </div>
+            <button type="button" id="btn-fx-reload" class="ascii">[ RELOAD ]</button>
+          </div>
+          <div class="fx-head">
+            <span>CODE</span>
+            <span id="fx-per">PER 1 EUR</span>
+            <span>Δ</span>
+          </div>
+          <div class="fx-rows" id="fx-rows"></div>
+          <p class="hint">Click a code for its 30-day series. Rates are the ECB reference for the date in the status line.</p>
+          <p class="status bad" id="fx-status" role="status">WAITING FOR FRANKFURTER</p>
+
+          <div class="conv">
+            <label>AMOUNT <input id="conv-amount" inputmode="decimal" autocomplete="off" value="1"></label>
+            <label>FROM <select id="conv-from"></select></label>
+            <label>TO <select id="conv-to"></select></label>
+          </div>
+          <p class="conv-out" id="conv-out">RATES UNAVAILABLE</p>
+
+          <p class="spark-label" id="spark-label">30D WAITING</p>
+          <pre class="spark" id="spark">—</pre>
+          <p class="spark-meta" id="spark-meta"></p>
+        </div>
+        <div class="edge" aria-hidden="true"></div>
+      </div>
+      <div class="rule" id="fx-bot"></div>
+    </section>
+
+    <footer class="src">
+      COINBASE api.coinbase.com/v2/prices/BTC-USD/spot · FRANKFURTER api.frankfurter.dev/v1/latest
+    </footer>
+  </div>
+  <noscript>This board needs JavaScript to load public prices.</noscript>
+  <script src="app.js"></script>
+</body>
+</html>
