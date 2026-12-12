@@ -205,6 +205,43 @@ export function formatRate(value: number): string {
   return fixed.replace(/0+$/, "").replace(/\.$/, "");
 }
 
+export function formatCross(value: number): string {
+  if (!Number.isFinite(value)) return "—";
+  return value.toFixed(2);
+}
+
+export type CrossPrice = {
+  pair: string;
+  spotPair: string;
+  price: number | null;
+  text: string;
+  rate: number | null;
+  rateText: string;
+};
+
+export function crossPrice(
+  asset: string,
+  spotUsd: number | null,
+  currency: string,
+  fxBase: string,
+  rates: Record<string, number>,
+): CrossPrice {
+  const pair = `${asset}-${currency}`;
+  const spotPair = `${asset}-USD`;
+  const rate = convert(1, "USD", currency, fxBase, rates);
+  const rateText = rate === null ? "—" : formatRate(rate);
+  if (spotUsd === null || !Number.isFinite(spotUsd) || spotUsd <= 0 || rate === null) {
+    return { pair, spotPair, price: null, text: "—", rate, rateText };
+  }
+  const price = spotUsd * rate;
+  return { pair, spotPair, price, text: formatCross(price), rate, rateText };
+}
+
+export function crossSource(currency: string, rate: number | null): string {
+  const rateText = rate === null ? "—" : formatRate(rate);
+  return `COINBASE BTC-USD / ETH-USD × FRANKFURTER USD/${currency} ${rateText}`;
+}
+
 export function rateRows(base: string, rates: Record<string, number>, codes: readonly string[]): RateRow[] {
   return codes.map((code) => {
     if (code === base) return { code, rate: 1, text: "1", base: true };

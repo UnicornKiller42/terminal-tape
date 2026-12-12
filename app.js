@@ -137,6 +137,25 @@
     if (!fixed.includes(".")) return fixed;
     return fixed.replace(/0+$/, "").replace(/\.$/, "");
   }
+  function formatCross(value) {
+    if (!Number.isFinite(value)) return "\u2014";
+    return value.toFixed(2);
+  }
+  function crossPrice(asset, spotUsd, currency, fxBase2, rates) {
+    const pair = `${asset}-${currency}`;
+    const spotPair = `${asset}-USD`;
+    const rate = convert(1, "USD", currency, fxBase2, rates);
+    const rateText = rate === null ? "\u2014" : formatRate(rate);
+    if (spotUsd === null || !Number.isFinite(spotUsd) || spotUsd <= 0 || rate === null) {
+      return { pair, spotPair, price: null, text: "\u2014", rate, rateText };
+    }
+    const price = spotUsd * rate;
+    return { pair, spotPair, price, text: formatCross(price), rate, rateText };
+  }
+  function crossSource(currency, rate) {
+    const rateText = rate === null ? "\u2014" : formatRate(rate);
+    return `COINBASE BTC-USD / ETH-USD \xD7 FRANKFURTER USD/${currency} ${rateText}`;
+  }
   function rateRows(base, rates, codes) {
     return codes.map((code) => {
       if (code === base) return { code, rate: 1, text: "1", base: true };
@@ -275,6 +294,7 @@
   var fxLeft = 60;
   var fxBase = "EUR";
   var fxQuote = "USD";
+  var crossCode = "USD";
   var board = null;
   var eurBoard = null;
   var cryptoNote = "WAITING FOR COINBASE";
@@ -396,6 +416,7 @@
       return `${pair}  Last-Modified: ${stamp ?? "\u2014"}`;
     });
     byId("crypto-stamps").textContent = lines.join("\n");
+    renderCross();
   }
   function renderFx() {
     const shown = visibleBoard();
@@ -427,12 +448,24 @@
           delta.className = `fx-delta ${tone(arrow)}`;
         }
       }
-      row.classList.toggle("is-selected", code === fxQuote);
+      row.classList.toggle("is-selected", code === crossCode);
+      row.setAttribute("aria-pressed", code === crossCode ? "true" : "false");
       row.classList.toggle("is-base", code === fxBase);
     }
     renderSeries();
     renderConvert();
+    renderCross();
     markBases();
+  }
+  function renderCross() {
+    const shown = visibleBoard();
+    const base = shown?.base ?? "";
+    const rates = shown?.rates ?? {};
+    const btc = crossPrice("BTC", tracks.get("BTC-USD")?.last ?? null, crossCode, base, rates);
+    const eth = crossPrice("ETH", tracks.get("ETH-USD")?.last ?? null, crossCode, base, rates);
+    byId("cross-btc").textContent = `${btc.pair}  ${btc.text}`;
+    byId("cross-eth").textContent = `${eth.pair}  ${eth.text}`;
+    byId("cross-src").textContent = crossSource(crossCode, btc.rate);
   }
   function renderSeries() {
     byId("spark-label").textContent = seriesNote;
@@ -724,11 +757,16 @@
     byId("fx-rows").addEventListener("click", (event) => {
       const button = event.target.closest("button");
       const code = button?.dataset.code;
-      if (!code || code === fxBase || code === fxQuote) return;
-      fxQuote = code;
-      clearSeries();
+      if (!code || !FX_CODES.some((item) => item === code) || code === crossCode) return;
+      crossCode = code;
+      if (code !== fxBase && code !== fxQuote) {
+        fxQuote = code;
+        clearSeries();
+        renderFx();
+        void runSeries();
+        return;
+      }
       renderFx();
-      void runSeries();
     });
     const amount = byId("conv-amount");
     const from = byId("conv-from");

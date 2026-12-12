@@ -4,6 +4,8 @@ import {
   FX_CODES,
   TAPE_FX,
   convert,
+  crossPrice,
+  crossSource,
   deltaArrow,
   emptyTrack,
   formatRate,
@@ -34,6 +36,7 @@ let cryptoLeft = 10;
 let fxLeft = 60;
 let fxBase: string = "EUR";
 let fxQuote: string = "USD";
+let crossCode: string = "USD";
 let board: FxBoard | null = null;
 let eurBoard: FxBoard | null = null;
 let cryptoNote = "WAITING FOR COINBASE";
@@ -172,6 +175,7 @@ function renderCrypto(): void {
     return `${pair}  Last-Modified: ${stamp ?? "—"}`;
   });
   byId("crypto-stamps").textContent = lines.join("\n");
+  renderCross();
 }
 
 function renderFx(): void {
@@ -204,12 +208,25 @@ function renderFx(): void {
         delta.className = `fx-delta ${tone(arrow)}`;
       }
     }
-    row.classList.toggle("is-selected", code === fxQuote);
+    row.classList.toggle("is-selected", code === crossCode);
+    row.setAttribute("aria-pressed", code === crossCode ? "true" : "false");
     row.classList.toggle("is-base", code === fxBase);
   }
   renderSeries();
   renderConvert();
+  renderCross();
   markBases();
+}
+
+function renderCross(): void {
+  const shown = visibleBoard();
+  const base = shown?.base ?? "";
+  const rates = shown?.rates ?? {};
+  const btc = crossPrice("BTC", tracks.get("BTC-USD")?.last ?? null, crossCode, base, rates);
+  const eth = crossPrice("ETH", tracks.get("ETH-USD")?.last ?? null, crossCode, base, rates);
+  byId("cross-btc").textContent = `${btc.pair}  ${btc.text}`;
+  byId("cross-eth").textContent = `${eth.pair}  ${eth.text}`;
+  byId("cross-src").textContent = crossSource(crossCode, btc.rate);
 }
 
 function renderSeries(): void {
@@ -517,11 +534,16 @@ function wire(): void {
   byId("fx-rows").addEventListener("click", (event) => {
     const button = (event.target as HTMLElement).closest("button");
     const code = button?.dataset.code;
-    if (!code || code === fxBase || code === fxQuote) return;
-    fxQuote = code;
-    clearSeries();
+    if (!code || !FX_CODES.some((item) => item === code) || code === crossCode) return;
+    crossCode = code;
+    if (code !== fxBase && code !== fxQuote) {
+      fxQuote = code;
+      clearSeries();
+      renderFx();
+      void runSeries();
+      return;
+    }
     renderFx();
-    void runSeries();
   });
   const amount = byId<HTMLInputElement>("conv-amount");
   const from = byId<HTMLSelectElement>("conv-from");

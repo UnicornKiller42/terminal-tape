@@ -192,9 +192,18 @@ select:focus-visible {
 .stamps, .spark {
   margin: 0.25rem 0 0;
   font: inherit;
+  max-width: 100%;
+}
+
+.stamps {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
+}
+
+.spark {
   white-space: pre;
   overflow-x: auto;
-  max-width: 100%;
 }
 
 .status.bad, .status.stale { color: var(--warn); }
@@ -236,6 +245,16 @@ select:focus-visible {
 .fx-row.is-selected .flat {
   color: #06210f;
 }
+
+.cross-pair, .cross-src {
+  margin: 0.28rem 0 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.cross-pair { color: var(--bright); }
+
+.cross-src { color: var(--dim); }
 
 .conv { margin-top: 0.75rem; }
 

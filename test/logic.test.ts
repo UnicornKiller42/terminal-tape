@@ -4,8 +4,11 @@ import {
   CRYPTO_PAIRS,
   FX_CODES,
   convert,
+  crossPrice,
+  crossSource,
   deltaArrow,
   emptyTrack,
+  formatCross,
   formatRate,
   frameLine,
   localClock,
@@ -177,6 +180,42 @@ test("date helpers use UTC calendar days", () => {
   assert.equal(utcDay(new Date(Date.UTC(2026, 11, 11, 23, 30, 0))), "2026-12-11");
   const local = new Date(2026, 11, 11, 14, 2, 8);
   assert.equal(localClock(local), "FRI 11 DEC 2026  14:02:08");
+});
+
+test("cross price multiplies the coinbase usd spot by the frankfurter usd rate", () => {
+  const rates = { USD: 1.0855, JPY: 174.42, GBP: 0.83505 };
+  const jpyPerUsd = convert(1, "USD", "JPY", "EUR", rates);
+  assert.equal(jpyPerUsd, (1 / 1.0855) * 174.42);
+  const btc = crossPrice("BTC", 47620.435, "JPY", "EUR", rates);
+  assert.equal(btc.pair, "BTC-JPY");
+  assert.equal(btc.spotPair, "BTC-USD");
+  assert.equal(btc.rate, jpyPerUsd);
+  assert.equal(btc.price, 47620.435 * jpyPerUsd);
+  assert.equal(btc.text, formatCross(47620.435 * jpyPerUsd));
+  assert.equal(btc.rateText, formatRate(jpyPerUsd));
+  assert.equal(crossSource("JPY", btc.rate), `COINBASE BTC-USD / ETH-USD × FRANKFURTER USD/JPY ${formatRate(jpyPerUsd)}`);
+
+  const eth = crossPrice("ETH", 3125.5, "JPY", "EUR", rates);
+  assert.equal(eth.pair, "ETH-JPY");
+  assert.equal(eth.price, 3125.5 * jpyPerUsd);
+
+  const usd = crossPrice("BTC", 47620.435, "USD", "EUR", rates);
+  assert.equal(usd.pair, "BTC-USD");
+  assert.equal(usd.price, 47620.435);
+  assert.equal(usd.rate, 1);
+
+  const direct = crossPrice("ETH", 100, "GBP", "USD", { GBP: 0.79, JPY: 150 });
+  assert.equal(direct.price, 79);
+  assert.equal(direct.pair, "ETH-GBP");
+
+  const viaBase = crossPrice("BTC", 100, "EUR", "EUR", { USD: 1.25, JPY: 150 });
+  assert.equal(viaBase.price, 80);
+
+  assert.equal(crossPrice("BTC", 47620.435, "SEK", "EUR", rates).price, null);
+  assert.equal(crossPrice("BTC", 47620.435, "SEK", "EUR", rates).text, "—");
+  assert.equal(crossPrice("BTC", null, "GBP", "EUR", rates).price, null);
+  assert.equal(crossPrice("ETH", 0, "JPY", "EUR", rates).text, "—");
+  assert.equal(crossSource("CAD", null), "COINBASE BTC-USD / ETH-USD × FRANKFURTER USD/CAD —");
 });
 
 test("tracked pairs are the public board", () => {

@@ -80,7 +80,12 @@
             <span>Δ</span>
           </div>
           <div class="fx-rows" id="fx-rows"></div>
-          <p class="hint">Click a code for its 30-day series. Rates are the ECB reference for the date in the status line.</p>
+          <p class="hint">Click a currency to price BTC/ETH in it. A non-base code also loads its 30-day series. Rates are the ECB reference for the date in the status line.</p>
+          <div class="cross" id="fx-cross">
+            <p class="cross-pair" id="cross-btc">BTC-USD  —</p>
+            <p class="cross-pair" id="cross-eth">ETH-USD  —</p>
+            <p class="cross-src" id="cross-src">COINBASE BTC-USD / ETH-USD × FRANKFURTER USD/USD —</p>
+          </div>
           <p class="status bad" id="fx-status" role="status">WAITING FOR FRANKFURTER</p>
 
           <div class="conv">
